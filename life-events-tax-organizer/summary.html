@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Tax Story Summary - Life Events Tax Organizer</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/life-events.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>📖 Your 2024 Tax Story</h1>
+            <p class="subtitle">A complete narrative of your tax year organized by life events</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Journey Completion Summary -->
+            <section class="completion-section">
+                <div class="completion-stats" id="completionStats">
+                    <!-- Completion statistics will be populated here -->
+                </div>
+            </section>
+
+            <!-- Life Events Story -->
+            <section class="life-events-story-section">
+                <h2>Your Life Events Story</h2>
+                <div class="story-timeline" id="storyTimeline">
+                    <!-- Story timeline will be populated here -->
+                </div>
+            </section>
+
+            <!-- Tax Information Summary -->
+            <section class="tax-summary-section">
+                <h2>Tax Information Summary</h2>
+                <div class="tax-summary-grid" id="taxSummaryGrid">
+                    <!-- Tax summary will be populated here -->
+                </div>
+            </section>
+
+            <!-- Document Portfolio -->
+            <section class="document-portfolio-section">
+                <h2>Document Portfolio</h2>
+                <div class="document-portfolio" id="documentPortfolio">
+                    <!-- Document portfolio will be populated here -->
+                </div>
+            </section>
+
+            <!-- Recommendations -->
+            <section class="recommendations-section" id="recommendationsSection" style="display: none;">
+                <h2>Tax Recommendations</h2>
+                <div class="recommendations-content" id="recommendationsContent">
+                    <!-- Recommendations will be populated here -->
+                </div>
+            </section>
+
+            <!-- Next Steps -->
+            <section class="next-steps-section">
+                <h2>Next Steps</h2>
+                <div class="next-steps-content">
+                    <div class="next-step">
+                        <div class="step-icon">👨‍💼</div>
+                        <div class="step-content">
+                            <h3>Share Your Story</h3>
+                            <p>Your tax professional now has a complete narrative of your year</p>
+                        </div>
+                    </div>
+                    <div class="next-step">
+                        <div class="step-icon">📊</div>
+                        <div class="step-content">
+                            <h3>Review & Prepare</h3>
+                            <p>All information is organized for efficient tax preparation</p>
+                        </div>
+                    </div>
+                    <div class="next-step">
+                        <div class="step-icon">💡</div>
+                        <div class="step-content">
+                            <h3>Maximize Benefits</h3>
+                            <p>Your story helps identify all available deductions and credits</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Export Actions -->
+            <section class="export-section">
+                <h2>Export & Share</h2>
+                <div class="export-actions">
+                    <button class="btn-primary" onclick="exportStoryReport()">
+                        📖 Export Story Report
+                    </button>
+                    <button class="btn-secondary" onclick="exportTaxData()">
+                        📊 Export Tax Data
+                    </button>
+                    <button class="btn-secondary" onclick="emailStory()">
+                        ✉️ Email to Tax Professional
+                    </button>
+                    <button class="btn-secondary" onclick="printStory()">
+                        🖨️ Print Story
+                    </button>
+                </div>
+            </section>
+
+            <!-- Start New Journey -->
+            <section class="restart-section">
+                <div class="restart-content">
+                    <h3>Need to organize another tax year?</h3>
+                    <p>Start a new journey to organize documents for a different taxpayer or tax year</p>
+                    <button class="btn-secondary" onclick="startNewJourney()">
+                        Start New Journey
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/life-events-data.js"></script>
+    <script src="js/life-events-manager.js"></script>
+    <script>
+        // Initialize summary when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeSummary();
+        });
+
+        let journeyManager;
+        let selectedEvents = [];
+        let allResponses = {};
+        let allDocuments = {};
+
+        function initializeSummary() {
+            try {
+                // Initialize manager
+                journeyManager = new LifeEventsManager();
+                
+                // Load data
+                selectedEvents = journeyManager.getSelectedEvents();
+                allResponses = journeyManager.getQuestionResponses();
+                allDocuments = journeyManager.getAllDocuments();
+                
+                if (selectedEvents.length === 0) {
+                    // No journey data found, redirect to start
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                // Display all sections
+                displayCompletionStats();
+                displayLifeEventsStory();
+                displayTaxSummary();
+                displayDocumentPortfolio();
+                displayRecommendations();
+                
+            } catch (error) {
+                console.error('Error initializing summary:', error);
+                showErrorMessage('Failed to load summary. Please try again.');
+            }
+        }
+
+        function displayCompletionStats() {
+            const container = document.getElementById('completionStats');
+            const progressSummary = journeyManager.getProgressSummary();
+            const analytics = journeyManager.getAnalytics();
+            
+            container.innerHTML = `
+                <div class="completion-card">
+                    <div class="completion-icon">📖</div>
+                    <div class="completion-content">
+                        <h3>Your Tax Story is Complete</h3>
+                        <p>We've organized your tax information by understanding your life events in 2024</p>
+                    </div>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-number">${progressSummary.eventsSelected}</div>
+                        <div class="stat-label">Life Events</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${progressSummary.answeredQuestions}</div>
+                        <div class="stat-label">Questions Answered</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${progressSummary.uploadedDocuments}</div>
+                        <div class="stat-label">Documents Uploaded</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number">${Math.round(analytics.sessionDuration / 60000)}min</div>
+                        <div class="stat-label">Time Spent</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayLifeEventsStory() {
+            const container = document.getElementById('storyTimeline');
+            
+            // Sort events by date if available, otherwise by order selected
+            const sortedEvents = [...selectedEvents].sort((a, b) => {
+                const dateA = getEventDate(a);
+                const dateB = getEventDate(b);
+                return dateA - dateB;
+            });
+            
+            container.innerHTML = sortedEvents.map((event, index) => 
+                createStoryEventCard(event, index)
+            ).join('');
+        }
+
+        function createStoryEventCard(event, index) {
+            const eventResponses = getEventResponses(event.id);
+            const eventDocuments = journeyManager.getDocumentsForEvent(event.id);
+            const progress = journeyManager.getEventProgress(event.id);
+            
+            return `
+                <div class="story-event-card">
+                    <div class="story-event-header">
+                        <div class="story-event-icon">${event.icon}</div>
+                        <div class="story-event-info">
+                            <h3>${event.title}</h3>
+                            <p class="story-event-description">${event.description}</p>
+                            <div class="story-event-meta">
+                                <span class="event-date">${formatEventDate(event.id)}</span>
+                                <span class="event-completion">${Math.round(progress.completionPercentage)}% complete</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="story-event-content">
+                        <div class="story-narrative">
+                            <h4>Your Story</h4>
+                            <p>${generateEventNarrative(event, eventResponses)}</p>
+                        </div>
+                        
+                        ${Object.keys(eventResponses).length > 0 ? `
+                            <div class="story-responses">
+                                <h4>Key Details</h4>
+                                <div class="response-grid">
+                                    ${formatEventResponses(event, eventResponses)}
+                                </div>
+                            </div>
+                        ` : ''}
+                        
+                        ${eventDocuments.length > 0 ? `
+                            <div class="story-documents">
+                                <h4>Supporting Documents</h4>
+                                <div class="document-list">
+                                    ${eventDocuments.map(doc => `
+                                        <div class="document-item">
+                                            <span class="document-icon">📄</span>
+                                            <span class="document-name">${doc.fileName}</span>
+                                            <span class="document-size">${formatFileSize(doc.fileSize)}</span>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        function generateEventNarrative(event, responses) {
+            // Generate a natural language narrative based on the event and responses
+            const narratives = {
+                'new_job': generateNewJobNarrative,
+                'job_loss': generateJobLossNarrative,
+                'got_married': generateMarriageNarrative,
+                'had_baby': generateBabyNarrative,
+                'bought_home': generateHomeBuyNarrative,
+                'sold_home': generateHomeSaleNarrative,
+                'investment_income': generateInvestmentNarrative,
+                'medical_expenses': generateMedicalNarrative,
+                'education_expenses': generateEducationNarrative,
+                'self_employment': generateSelfEmploymentNarrative
+            };
+            
+            const narrativeGenerator = narratives[event.id];
+            if (narrativeGenerator) {
+                return narrativeGenerator(responses);
+            }
+            
+            return `During 2024, you experienced ${event.title.toLowerCase()}. This life event may have tax implications that we've organized for your tax professional.`;
+        }
+
+        function generateNewJobNarrative(responses) {
+            const startDate = responses[`new_job_start_date`]?.answer;
+            const signingBonus = responses[`new_job_signing_bonus`]?.answer;
+            const relocated = responses[`new_job_relocated`]?.answer;
+            
+            let narrative = `You started a new job${startDate ? ` on ${formatDate(startDate)}` : ' this year'}.`;
+            
+            if (signingBonus) {
+                narrative += ` You received a signing bonus of $${parseFloat(signingBonus).toLocaleString()}.`;
+            }
+            
+            if (relocated === true) {
+                narrative += ` This job change required you to relocate, which may qualify for moving expense deductions.`;
+            }
+            
+            narrative += ` Your new employment will generate W-2 income and may affect your tax withholdings.`;
+            
+            return narrative;
+        }
+
+        function generateMarriageNarrative(responses) {
+            const marriageDate = responses[`got_married_marriage_date`]?.answer;
+            const filingStatus = responses[`got_married_filing_status`]?.answer;
+            
+            let narrative = `You got married${marriageDate ? ` on ${formatDate(marriageDate)}` : ' this year'}.`;
+            
+            if (filingStatus) {
+                narrative += ` You've chosen to file ${filingStatus.toLowerCase()}.`;
+            }
+            
+            narrative += ` This change in marital status opens up new tax benefits and considerations for your return.`;
+            
+            return narrative;
+        }
+
+        function generateBabyNarrative(responses) {
+            const birthDate = responses[`had_baby_child_birth_date`]?.answer;
+            const childcareExpenses = responses[`had_baby_childcare_expenses`]?.answer;
+            
+            let narrative = `You welcomed a new child${birthDate ? ` on ${formatDate(birthDate)}` : ' this year'}.`;
+            
+            if (childcareExpenses) {
+                narrative += ` You incurred childcare expenses of $${parseFloat(childcareExpenses).toLocaleString()}.`;
+            }
+            
+            narrative += ` Your new dependent qualifies for the Child Tax Credit and other family-related tax benefits.`;
+            
+            return narrative;
+        }
+
+        function generateHomeBuyNarrative(responses) {
+            const purchaseDate = responses[`bought_home_purchase_date`]?.answer;
+            const purchasePrice = responses[`bought_home_purchase_price`]?.answer;
+            const firstTime = responses[`bought_home_first_time_buyer`]?.answer;
+            
+            let narrative = `You purchased a home${purchaseDate ? ` on ${formatDate(purchaseDate)}` : ' this year'}`;
+            
+            if (purchasePrice) {
+                narrative += ` for $${parseFloat(purchasePrice).toLocaleString()}`;
+            }
+            
+            narrative += `.`;
+            
+            if (firstTime === true) {
+                narrative += ` As a first-time homebuyer, you may qualify for additional tax credits.`;
+            }
+            
+            narrative += ` Your homeownership creates opportunities for mortgage interest and property tax deductions.`;
+            
+            return narrative;
+        }
+
+        // Default narrative generators for other events
+        function generateJobLossNarrative(responses) {
+            return `You experienced job loss this year, which may have created unemployment income and unique tax considerations.`;
+        }
+
+        function generateHomeSaleNarrative(responses) {
+            return `You sold a home this year, which may result in capital gains or losses that need to be reported.`;
+        }
+
+        function generateInvestmentNarrative(responses) {
+            return `You received investment income this year from dividends, interest, or capital gains.`;
+        }
+
+        function generateMedicalNarrative(responses) {
+            return `You incurred significant medical expenses this year that may be deductible.`;
+        }
+
+        function generateEducationNarrative(responses) {
+            return `You had education-related expenses this year that may qualify for tax credits or deductions.`;
+        }
+
+        function generateSelfEmploymentNarrative(responses) {
+            return `You started or continued self-employment this year, generating business income and expenses.`;
+        }
+
+        function displayTaxSummary() {
+            const container = document.getElementById('taxSummaryGrid');
+            const taxCategories = analyzeTaxCategories();
+            
+            container.innerHTML = taxCategories.map(category => `
+                <div class="tax-category-card">
+                    <div class="category-header">
+                        <div class="category-icon">${category.icon}</div>
+                        <div class="category-info">
+                            <h3>${category.title}</h3>
+                            <p class="category-description">${category.description}</p>
+                        </div>
+                    </div>
+                    <div class="category-details">
+                        ${category.items.map(item => `
+                            <div class="detail-item">
+                                <span class="detail-label">${item.label}</span>
+                                <span class="detail-value">${item.value}</span>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function analyzeTaxCategories() {
+            const categories = [];
+            
+            // Income sources
+            const incomeItems = [];
+            selectedEvents.forEach(event => {
+                if (event.id === 'new_job') {
+                    incomeItems.push({ label: 'W-2 Employment Income', value: 'Expected' });
+                } else if (event.id === 'self_employment') {
+                    incomeItems.push({ label: 'Self-Employment Income', value: 'Expected' });
+                } else if (event.id === 'investment_income') {
+                    incomeItems.push({ label: 'Investment Income', value: 'Expected' });
+                }
+            });
+            
+            if (incomeItems.length > 0) {
+                categories.push({
+                    icon: '💰',
+                    title: 'Income Sources',
+                    description: 'Your income sources for 2024',
+                    items: incomeItems
+                });
+            }
+            
+            // Deductions
+            const deductionItems = [];
+            selectedEvents.forEach(event => {
+                if (event.id === 'bought_home') {
+                    deductionItems.push({ label: 'Mortgage Interest', value: 'Potential' });
+                    deductionItems.push({ label: 'Property Taxes', value: 'Potential' });
+                } else if (event.id === 'medical_expenses') {
+                    deductionItems.push({ label: 'Medical Expenses', value: 'Potential' });
+                } else if (event.id === 'self_employment') {
+                    deductionItems.push({ label: 'Business Expenses', value: 'Expected' });
+                }
+            });
+            
+            if (deductionItems.length > 0) {
+                categories.push({
+                    icon: '📋',
+                    title: 'Deductions',
+                    description: 'Potential tax deductions',
+                    items: deductionItems
+                });
+            }
+            
+            // Credits
+            const creditItems = [];
+            selectedEvents.forEach(event => {
+                if (event.id === 'had_baby') {
+                    creditItems.push({ label: 'Child Tax Credit', value: 'Eligible' });
+                } else if (event.id === 'education_expenses') {
+                    creditItems.push({ label: 'Education Credits', value: 'Potential' });
+                } else if (event.id === 'bought_home') {
+                    const responses = getEventResponses(event.id);
+                    const firstTime = responses[`bought_home_first_time_buyer`]?.answer;
+                    if (firstTime === true) {
+                        creditItems.push({ label: 'First-Time Homebuyer Credit', value: 'Potential' });
+                    }
+                }
+            });
+            
+            if (creditItems.length > 0) {
+                categories.push({
+                    icon: '⭐',
+                    title: 'Tax Credits',
+                    description: 'Available tax credits',
+                    items: creditItems
+                });
+            }
+            
+            return categories;
+        }
+
+        function displayDocumentPortfolio() {
+            const container = document.getElementById('documentPortfolio');
+            const allDocs = journeyManager.getAllDocuments();
+            
+            if (Object.keys(allDocs).length === 0) {
+                container.innerHTML = '<p class="no-documents">No documents uploaded during your journey.</p>';
+                return;
+            }
+            
+            let portfolioHTML = '';
+            
+            selectedEvents.forEach(event => {
+                const eventDocs = allDocs[event.id] || [];
+                if (eventDocs.length > 0) {
+                    portfolioHTML += `
+                        <div class="document-event-section">
+                            <h3>${event.icon} ${event.title}</h3>
+                            <div class="document-grid">
+                                ${eventDocs.map(doc => `
+                                    <div class="document-portfolio-item">
+                                        <div class="document-icon">📄</div>
+                                        <div class="document-details">
+                                            <h4>${doc.fileName}</h4>
+                                            <p class="document-meta">
+                                                ${formatFileSize(doc.fileSize)} • 
+                                                Uploaded ${formatDate(doc.uploadTime)}
+                                            </p>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            container.innerHTML = portfolioHTML;
+        }
+
+        function displayRecommendations() {
+            const recommendations = generateRecommendations();
+            
+            if (recommendations.length === 0) {
+                return; // Keep section hidden
+            }
+            
+            const section = document.getElementById('recommendationsSection');
+            const container = document.getElementById('recommendationsContent');
+            
+            section.style.display = 'block';
+            
+            container.innerHTML = recommendations.map(rec => `
+                <div class="recommendation-card">
+                    <div class="recommendation-icon">${rec.icon}</div>
+                    <div class="recommendation-content">
+                        <h3>${rec.title}</h3>
+                        <p>${rec.description}</p>
+                        ${rec.action ? `<button class="btn-small">${rec.action}</button>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function generateRecommendations() {
+            const recommendations = [];
+            
+            // Generate recommendations based on selected events
+            selectedEvents.forEach(event => {
+                if (event.id === 'bought_home') {
+                    recommendations.push({
+                        icon: '🏠',
+                        title: 'Maximize Home Deductions',
+                        description: 'Ensure you\'re claiming all eligible mortgage interest and property tax deductions.',
+                        action: 'Learn More'
+                    });
+                } else if (event.id === 'had_baby') {
+                    recommendations.push({
+                        icon: '👶',
+                        title: 'Child Tax Benefits',
+                        description: 'Don\'t forget to claim the Child Tax Credit and consider dependent care credits.',
+                        action: 'Check Eligibility'
+                    });
+                } else if (event.id === 'self_employment') {
+                    recommendations.push({
+                        icon: '💼',
+                        title: 'Business Expense Optimization',
+                        description: 'Review your business expenses to ensure you\'re maximizing deductions.',
+                        action: 'Review Expenses'
+                    });
+                }
+            });
+            
+            return recommendations;
+        }
+
+        // Utility functions
+        function getEventResponses(eventId) {
+            const eventResponses = {};
+            for (const [questionId, response] of Object.entries(allResponses)) {
+                if (questionId.startsWith(eventId + '_')) {
+                    eventResponses[questionId] = response;
+                }
+            }
+            return eventResponses;
+        }
+
+        function formatEventResponses(event, responses) {
+            let html = '';
+            
+            for (const [questionId, response] of Object.entries(responses)) {
+                const question = findQuestionById(event, questionId);
+                if (question) {
+                    html += `
+                        <div class="response-item">
+                            <span class="response-question">${question.text}</span>
+                            <span class="response-answer">${formatAnswer(response.answer)}</span>
+                        </div>
+                    `;
+                }
+            }
+            
+            return html;
+        }
+
+        function findQuestionById(event, fullQuestionId) {
+            const questionId = fullQuestionId.replace(event.id + '_', '');
+            return event.questions?.find(q => q.id === questionId);
+        }
+
+        function formatAnswer(answer) {
+            if (typeof answer === 'boolean') {
+                return answer ? 'Yes' : 'No';
+            }
+            if (typeof answer === 'number') {
+                return answer.toLocaleString();
+            }
+            return answer.toString();
+        }
+
+        function getEventDate(event) {
+            const responses = getEventResponses(event.id);
+            
+            // Look for date fields
+            const dateFields = ['start_date', 'marriage_date', 'birth_date', 'purchase_date', 'sale_date', 'move_date'];
+            
+            for (const field of dateFields) {
+                const fullField = `${event.id}_${field}`;
+                if (responses[fullField]) {
+                    return new Date(responses[fullField].answer);
+                }
+            }
+            
+            return new Date(); // Default to current date
+        }
+
+        function formatEventDate(eventId) {
+            const event = selectedEvents.find(e => e.id === eventId);
+            if (!event) return '';
+            
+            const eventDate = getEventDate(event);
+            return eventDate.toLocaleDateString();
+        }
+
+        function formatDate(dateString) {
+            if (!dateString) return '';
+            const date = new Date(dateString);
+            return date.toLocaleDateString();
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        function showErrorMessage(message) {
+            const container = document.querySelector('.main-content');
+            container.innerHTML = `
+                <div class="error-message">
+                    <h2>Summary Error</h2>
+                    <p>${message}</p>
+                    <button class="btn-primary" onclick="window.location.href='index.html'">
+                        Start Over
+                    </button>
+                </div>
+            `;
+        }
+
+        // Export functions
+        function exportStoryReport() {
+            const storyData = {
+                title: 'Your 2024 Tax Story',
+                events: selectedEvents.map(event => ({
+                    title: event.title,
+                    narrative: generateEventNarrative(event, getEventResponses(event.id)),
+                    responses: getEventResponses(event.id),
+                    documents: journeyManager.getDocumentsForEvent(event.id)
+                })),
+                summary: journeyManager.getProgressSummary(),
+                exportDate: new Date().toISOString()
+            };
+            
+            const blob = new Blob([JSON.stringify(storyData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tax-story-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function exportTaxData() {
+            const taxData = journeyManager.exportData();
+            const blob = new Blob([JSON.stringify(taxData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tax-data-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function emailStory() {
+            const subject = encodeURIComponent('My 2024 Tax Story - Ready for Preparation');
+            const body = encodeURIComponent(`Dear Tax Professional,
+
+I've completed organizing my 2024 tax information using a life events approach. Here's a summary of my tax year:
+
+Selected Life Events: ${selectedEvents.map(e => e.title).join(', ')}
+Questions Answered: ${journeyManager.getProgressSummary().answeredQuestions}
+Documents Uploaded: ${journeyManager.getProgressSummary().uploadedDocuments}
+
+All information has been organized by life events to provide context for my tax situation. Please let me know if you need any additional information.
+
+Best regards`);
+            
+            window.open(`mailto:?subject=${subject}&body=${body}`);
+        }
+
+        function printStory() {
+            window.print();
+        }
+
+        function startNewJourney() {
+            if (confirm('This will clear all current data and start a new tax journey. Are you sure?')) {
+                storage.clearAllData();
+                window.location.href = 'index.html';
+            }
+        }
+    </script>
+
+    <style>
+        /* Additional styles for summary page */
+        .story-event-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+
+        .story-event-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .story-event-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+            margin-top: 5px;
+        }
+
+        .story-event-info {
+            flex: 1;
+        }
+
+        .story-event-info h3 {
+            margin: 0 0 8px 0;
+            color: #333;
+            font-size: 1.3rem;
+        }
+
+        .story-event-description {
+            color: #666;
+            margin: 0 0 10px 0;
+            font-size: 0.95rem;
+        }
+
+        .story-event-meta {
+            display: flex;
+            gap: 15px;
+            font-size: 0.85rem;
+            color: #888;
+        }
+
+        .story-event-content {
+            border-top: 1px solid #f0f0f0;
+            padding-top: 20px;
+        }
+
+        .story-narrative {
+            margin-bottom: 20px;
+        }
+
+        .story-narrative h4 {
+            color: #333;
+            margin: 0 0 10px 0;
+            font-size: 1.1rem;
+        }
+
+        .story-narrative p {
+            color: #555;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .story-responses {
+            margin-bottom: 20px;
+        }
+
+        .story-responses h4 {
+            color: #333;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .response-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .response-item {
+            display: flex;
+            flex-direction: column;
+            gap: 3px;
+        }
+
+        .response-question {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .response-answer {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .story-documents h4 {
+            color: #333;
+            margin: 0 0 15px 0;
+            font-size: 1.1rem;
+        }
+
+        .document-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .document-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: #f8f9fa;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .document-icon {
+            font-size: 1rem;
+        }
+
+        .document-name {
+            flex: 1;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .document-size {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .tax-category-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .category-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .category-icon {
+            font-size: 1.8rem;
+        }
+
+        .category-info h3 {
+            margin: 0 0 5px 0;
+            color: #333;
+            font-size: 1.2rem;
+        }
+
+        .category-description {
+            margin: 0;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .category-details {
+            border-top: 1px solid #f0f0f0;
+            padding-top: 15px;
+        }
+
+        .detail-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .detail-label {
+            color: #666;
+        }
+
+        .detail-value {
+            color: #333;
+            font-weight: 500;
+        }
+
+        .document-event-section {
+            margin-bottom: 30px;
+        }
+
+        .document-event-section h3 {
+            color: #333;
+            margin: 0 0 15px 0;
+            font-size: 1.2rem;
+        }
+
+        .document-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .document-portfolio-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+        }
+
+        .document-portfolio-item .document-icon {
+            font-size: 1.5rem;
+        }
+
+        .document-details h4 {
+            margin: 0 0 5px 0;
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .document-meta {
+            margin: 0;
+            color: #666;
+            font-size: 0.85rem;
+        }
+
+        .recommendation-card {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 15px;
+        }
+
+        .recommendation-icon {
+            font-size: 2rem;
+            flex-shrink: 0;
+        }
+
+        .recommendation-content h3 {
+            margin: 0 0 8px 0;
+            color: #333;
+            font-size: 1.1rem;
+        }
+
+        .recommendation-content p {
+            margin: 0 0 15px 0;
+            color: #666;
+            line-height: 1.5;
+        }
+
+        .tax-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 768px) {
+            .story-event-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .response-grid,
+            .document-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .recommendation-card {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .tax-summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</body>
+</html>

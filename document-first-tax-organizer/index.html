@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document-First Tax Organizer</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/upload.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Tax Document Upload</h1>
+            <p class="subtitle">Upload your tax documents first - we'll extract the information and only ask about what's missing</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Upload Zone -->
+            <section class="upload-section">
+                <div class="upload-zone" id="uploadZone">
+                    <div class="upload-content">
+                        <div class="upload-icon">📄</div>
+                        <h2>Drop your tax documents here</h2>
+                        <p>or click to browse and select files</p>
+                        <input type="file" id="fileInput" multiple accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                        <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                            Choose Files
+                        </button>
+                    </div>
+                </div>
+
+                <div class="upload-tips">
+                    <h3>Supported Documents:</h3>
+                    <div class="doc-types">
+                        <div class="doc-type">
+                            <span class="doc-icon">📋</span>
+                            <span>W-2 Forms</span>
+                        </div>
+                        <div class="doc-type">
+                            <span class="doc-icon">📊</span>
+                            <span>1099 Forms</span>
+                        </div>
+                        <div class="doc-type">
+                            <span class="doc-icon">🏠</span>
+                            <span>1098 Mortgage</span>
+                        </div>
+                        <div class="doc-type">
+                            <span class="doc-icon">🎓</span>
+                            <span>1098-T Education</span>
+                        </div>
+                        <div class="doc-type">
+                            <span class="doc-icon">💰</span>
+                            <span>Bank Statements</span>
+                        </div>
+                        <div class="doc-type">
+                            <span class="doc-icon">🏥</span>
+                            <span>Medical Receipts</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- File List -->
+            <section class="file-list-section" id="fileListSection" style="display: none;">
+                <h2>Uploaded Documents</h2>
+                <div class="file-list" id="fileList">
+                    <!-- Files will be added here dynamically -->
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-secondary" onclick="addMoreFiles()">Add More Files</button>
+                    <button class="btn-primary" id="processBtn" onclick="processDocuments()" disabled>
+                        Process Documents
+                    </button>
+                </div>
+            </section>
+
+            <!-- Progress Section -->
+            <section class="progress-section" id="progressSection" style="display: none;">
+                <h2>Processing Your Documents...</h2>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">Analyzing uploaded files...</div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/upload-manager.js"></script>
+    <script>
+        // Initialize the upload manager when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeUploadManager();
+        });
+    </script>
+</body>
+</html>

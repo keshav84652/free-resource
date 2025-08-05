@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Analysis Results - Tax Organizer</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/cards.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Document Analysis Results</h1>
+            <p class="subtitle">We've analyzed your documents and extracted tax information automatically</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Analysis Summary -->
+            <section class="summary-section">
+                <h2>Analysis Summary</h2>
+                <div class="summary-grid" id="summaryGrid">
+                    <!-- Summary cards will be populated here -->
+                </div>
+            </section>
+
+            <!-- Extracted Data -->
+            <section class="data-section">
+                <h2>Extracted Tax Information</h2>
+                <div class="extracted-data" id="extractedData">
+                    <!-- Extracted data will be populated here -->
+                </div>
+            </section>
+
+            <!-- Document Results -->
+            <section class="document-results-section">
+                <h2>Document Processing Results</h2>
+                <div class="document-results" id="documentResults">
+                    <!-- Document results will be populated here -->
+                </div>
+            </section>
+
+            <!-- Tax Implications -->
+            <section class="implications-section">
+                <h2>Detected Tax Implications</h2>
+                <div class="implications-grid" id="implicationsGrid">
+                    <!-- Tax implications will be populated here -->
+                </div>
+            </section>
+
+            <!-- Missing Information -->
+            <section class="missing-section" id="missingSection" style="display: none;">
+                <h2>Missing Information Detected</h2>
+                <div class="missing-info" id="missingInfo">
+                    <!-- Missing info will be populated here -->
+                </div>
+            </section>
+
+            <!-- Action Buttons -->
+            <section class="actions-section">
+                <div class="action-buttons">
+                    <button class="btn-secondary" onclick="goBack()">Upload More Documents</button>
+                    <button class="btn-primary" onclick="proceedToQuestions()">Continue to Questions</button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loading Modal -->
+    <div class="loading-modal" id="loadingModal">
+        <div class="loading-content">
+            <div class="spinner-large"></div>
+            <h3>Analyzing Your Documents...</h3>
+            <p id="loadingText">Processing uploaded files...</p>
+            <div class="progress-bar">
+                <div class="progress-fill" id="analysisProgress"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/document-analyzer.js"></script>
+    <script>
+        // Initialize analysis when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeAnalysis();
+        });
+
+        async function initializeAnalysis() {
+            // Show loading modal
+            showLoadingModal();
+            
+            try {
+                // Get uploaded files from storage
+                const uploadedFiles = storage.getUploadedFiles();
+                
+                if (uploadedFiles.length === 0) {
+                    // No files found, redirect back to upload
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                // Initialize document analyzer
+                const analyzer = new DocumentAnalyzer();
+                
+                // Simulate processing delay
+                await simulateProcessing();
+                
+                // Analyze documents
+                const results = await analyzer.analyzeDocuments(uploadedFiles);
+                
+                // Save results to storage
+                storage.saveAnalysisResults(results);
+                
+                // Hide loading modal
+                hideLoadingModal();
+                
+                // Display results
+                displayAnalysisResults(results);
+                displayTaxImplications(analyzer.getTaxImplications());
+                
+            } catch (error) {
+                console.error('Analysis error:', error);
+                hideLoadingModal();
+                showErrorMessage('An error occurred during document analysis. Please try again.');
+            }
+        }
+
+        function showLoadingModal() {
+            document.getElementById('loadingModal').style.display = 'flex';
+        }
+
+        function hideLoadingModal() {
+            document.getElementById('loadingModal').style.display = 'none';
+        }
+
+        async function simulateProcessing() {
+            const progressBar = document.getElementById('analysisProgress');
+            const loadingText = document.getElementById('loadingText');
+            
+            const steps = [
+                { text: 'Scanning documents...', progress: 20 },
+                { text: 'Recognizing tax forms...', progress: 40 },
+                { text: 'Extracting data fields...', progress: 60 },
+                { text: 'Validating information...', progress: 80 },
+                { text: 'Generating analysis...', progress: 100 }
+            ];
+            
+            for (const step of steps) {
+                loadingText.textContent = step.text;
+                progressBar.style.width = step.progress + '%';
+                await new Promise(resolve => setTimeout(resolve, 800));
+            }
+        }
+
+        function displayAnalysisResults(results) {
+            displaySummary(results.summary);
+            displayExtractedData(results.extractedData);
+            displayDocumentResults(results.processedFiles);
+            
+            if (results.errors.length > 0) {
+                displayErrors(results.errors);
+            }
+        }
+
+        function displaySummary(summary) {
+            const summaryGrid = document.getElementById('summaryGrid');
+            summaryGrid.innerHTML = `
+                <div class="summary-card">
+                    <div class="summary-number">${summary.totalFiles}</div>
+                    <div class="summary-label">Documents Uploaded</div>
+                </div>
+                <div class="summary-card success">
+                    <div class="summary-number">${summary.successfullyProcessed}</div>
+                    <div class="summary-label">Successfully Processed</div>
+                </div>
+                <div class="summary-card info">
+                    <div class="summary-number">${summary.formsDetected}</div>
+                    <div class="summary-label">Tax Forms Detected</div>
+                </div>
+                <div class="summary-card primary">
+                    <div class="summary-number">${summary.dataExtracted}</div>
+                    <div class="summary-label">Forms with Data Extracted</div>
+                </div>
+            `;
+        }
+
+        function displayExtractedData(extractedData) {
+            const container = document.getElementById('extractedData');
+            container.innerHTML = '';
+            
+            if (Object.keys(extractedData).length === 0) {
+                container.innerHTML = '<p class="no-data">No structured tax data was extracted from your documents.</p>';
+                return;
+            }
+            
+            for (const [formType, forms] of Object.entries(extractedData)) {
+                const formCard = createFormDataCard(formType, forms);
+                container.appendChild(formCard);
+            }
+        }
+
+        function createFormDataCard(formType, forms) {
+            const card = document.createElement('div');
+            card.className = 'form-data-card';
+            
+            const formName = getFormDisplayName(formType);
+            const totalForms = forms.length;
+            
+            card.innerHTML = `
+                <div class="form-header">
+                    <h3>${formName}</h3>
+                    <span class="form-count">${totalForms} form${totalForms > 1 ? 's' : ''}</span>
+                </div>
+                <div class="form-data-list">
+                    ${forms.map(form => createFormDataItem(form)).join('')}
+                </div>
+            `;
+            
+            return card;
+        }
+
+        function createFormDataItem(form) {
+            const confidence = Math.round(form.confidence * 100);
+            const confidenceClass = confidence >= 80 ? 'high' : confidence >= 60 ? 'medium' : 'low';
+            
+            return `
+                <div class="form-data-item">
+                    <div class="form-item-header">
+                        <span class="file-name">${form.fileName}</span>
+                        <span class="confidence ${confidenceClass}">${confidence}% confidence</span>
+                    </div>
+                    <div class="extracted-fields">
+                        ${Object.entries(form.data).map(([key, value]) => 
+                            `<div class="field">
+                                <span class="field-label">${formatFieldName(key)}:</span>
+                                <span class="field-value">${formatFieldValue(key, value)}</span>
+                            </div>`
+                        ).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayDocumentResults(processedFiles) {
+            const container = document.getElementById('documentResults');
+            container.innerHTML = '';
+            
+            processedFiles.forEach(file => {
+                const resultCard = createDocumentResultCard(file);
+                container.appendChild(resultCard);
+            });
+        }
+
+        function createDocumentResultCard(file) {
+            const card = document.createElement('div');
+            card.className = `document-result-card ${file.success ? 'success' : 'error'}`;
+            
+            const statusIcon = file.success ? '✓' : '✗';
+            const statusText = file.success ? 'Processed Successfully' : 'Processing Failed';
+            const formType = file.formType ? getFormDisplayName(file.formType) : 'Unknown Document Type';
+            
+            card.innerHTML = `
+                <div class="result-header">
+                    <span class="status-icon">${statusIcon}</span>
+                    <div class="result-info">
+                        <h4>${file.fileName}</h4>
+                        <p class="result-status">${statusText}</p>
+                    </div>
+                    <div class="result-details">
+                        <span class="form-type">${formType}</span>
+                        <span class="processing-time">${file.processingTime}ms</span>
+                    </div>
+                </div>
+                ${file.errors.length > 0 ? `
+                    <div class="error-details">
+                        <h5>Errors:</h5>
+                        ${file.errors.map(error => `<p class="error-text">${error}</p>`).join('')}
+                    </div>
+                ` : ''}
+            `;
+            
+            return card;
+        }
+
+        function displayTaxImplications(implications) {
+            const container = document.getElementById('implicationsGrid');
+            container.innerHTML = '';
+            
+            const categories = [
+                { key: 'income_sources', title: 'Income Sources', icon: '💰', color: 'green' },
+                { key: 'deductions', title: 'Potential Deductions', icon: '📝', color: 'blue' },
+                { key: 'credits', title: 'Tax Credits', icon: '🎯', color: 'purple' },
+                { key: 'special_situations', title: 'Special Situations', icon: '⚠️', color: 'orange' }
+            ];
+            
+            categories.forEach(category => {
+                const items = implications[category.key];
+                if (items && items.length > 0) {
+                    const card = createImplicationCard(category, items);
+                    container.appendChild(card);
+                }
+            });
+        }
+
+        function createImplicationCard(category, items) {
+            const card = document.createElement('div');
+            card.className = `implication-card ${category.color}`;
+            
+            card.innerHTML = `
+                <div class="implication-header">
+                    <span class="implication-icon">${category.icon}</span>
+                    <h3>${category.title}</h3>
+                </div>
+                <ul class="implication-list">
+                    ${items.map(item => `<li>${item}</li>`).join('')}
+                </ul>
+            `;
+            
+            return card;
+        }
+
+        // Utility functions
+        function getFormDisplayName(formType) {
+            const names = {
+                'w2': 'W-2 Wage Statement',
+                '1099_int': '1099-INT Interest Income',
+                '1099_div': '1099-DIV Dividend Income',
+                '1099_b': '1099-B Investment Sales',
+                '1099_r': '1099-R Retirement Distributions',
+                '1099_g': '1099-G Government Payments',
+                '1099_nec': '1099-NEC Self-Employment',
+                '1098': '1098 Mortgage Interest',
+                '1098_t': '1098-T Education Expenses'
+            };
+            return names[formType] || formType.toUpperCase();
+        }
+
+        function formatFieldName(fieldName) {
+            return fieldName.replace(/_/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
+        }
+
+        function formatFieldValue(fieldName, value) {
+            if (fieldName.includes('tax') || fieldName.includes('wage') || fieldName.includes('income') || 
+                fieldName.includes('interest') || fieldName.includes('dividend') || fieldName.includes('proceeds')) {
+                return typeof value === 'string' && value.includes('.') ? `$${value}` : `$${value}.00`;
+            }
+            return value;
+        }
+
+        function showErrorMessage(message) {
+            const container = document.querySelector('.main-content');
+            container.innerHTML = `
+                <div class="error-message">
+                    <h2>Analysis Error</h2>
+                    <p>${message}</p>
+                    <button class="btn-primary" onclick="window.location.href='index.html'">
+                        Return to Upload
+                    </button>
+                </div>
+            `;
+        }
+
+        // Navigation functions
+        function goBack() {
+            window.location.href = 'index.html';
+        }
+
+        function proceedToQuestions() {
+            // Save current state and proceed to questions
+            storage.saveProgress('gap_analysis', 100);
+            window.location.href = 'questions.html';
+        }
+    </script>
+</body>
+</html>

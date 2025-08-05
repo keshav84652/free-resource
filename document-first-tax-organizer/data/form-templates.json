@@ -1,0 +1,132 @@
+{
+  "w2": {
+    "name": "W-2 Wage and Tax Statement",
+    "fields": {
+      "employer_name": { "box": "c", "label": "Employer Name", "required": true },
+      "employer_ein": { "box": "b", "label": "Employer EIN", "required": true },
+      "employee_ssn": { "box": "a", "label": "Employee SSN", "required": true },
+      "wages": { "box": "1", "label": "Wages, tips, other compensation", "type": "currency", "required": true },
+      "federal_tax": { "box": "2", "label": "Federal income tax withheld", "type": "currency", "required": true },
+      "social_security_wages": { "box": "3", "label": "Social security wages", "type": "currency" },
+      "social_security_tax": { "box": "4", "label": "Social security tax withheld", "type": "currency" },
+      "medicare_wages": { "box": "5", "label": "Medicare wages and tips", "type": "currency" },
+      "medicare_tax": { "box": "6", "label": "Medicare tax withheld", "type": "currency" },
+      "state": { "box": "15", "label": "State", "required": false },
+      "state_wages": { "box": "16", "label": "State wages, tips, etc.", "type": "currency" },
+      "state_tax": { "box": "17", "label": "State income tax", "type": "currency" }
+    },
+    "triggers": ["employment_income", "tax_withholding"],
+    "related_questions": ["multiple_employers", "state_requirements"]
+  },
+  "1099_int": {
+    "name": "1099-INT Interest Income",
+    "fields": {
+      "payer_name": { "box": "payer", "label": "Payer Name", "required": true },
+      "payer_tin": { "box": "payer_tin", "label": "Payer's Federal ID", "required": true },
+      "recipient_tin": { "box": "recipient_tin", "label": "Recipient's TIN", "required": true },
+      "interest_income": { "box": "1", "label": "Interest income", "type": "currency", "required": true },
+      "early_withdrawal": { "box": "2", "label": "Early withdrawal penalty", "type": "currency" },
+      "us_savings_bonds": { "box": "3", "label": "Interest on U.S. Savings Bonds", "type": "currency" },
+      "federal_tax": { "box": "4", "label": "Federal income tax withheld", "type": "currency" },
+      "investment_expenses": { "box": "5", "label": "Investment expenses", "type": "currency" }
+    },
+    "triggers": ["interest_income", "investment_activity"],
+    "related_questions": ["savings_bonds", "investment_expenses"]
+  },
+  "1099_div": {
+    "name": "1099-DIV Dividends and Distributions",
+    "fields": {
+      "payer_name": { "box": "payer", "label": "Payer Name", "required": true },
+      "total_dividends": { "box": "1a", "label": "Total ordinary dividends", "type": "currency", "required": true },
+      "qualified_dividends": { "box": "1b", "label": "Qualified dividends", "type": "currency" },
+      "capital_gain_distributions": { "box": "2a", "label": "Total capital gain distributions", "type": "currency" },
+      "federal_tax": { "box": "4", "label": "Federal income tax withheld", "type": "currency" },
+      "foreign_tax": { "box": "6", "label": "Foreign tax paid", "type": "currency" },
+      "cash_liquidation": { "box": "8", "label": "Cash liquidation distributions", "type": "currency" },
+      "nondividend_distributions": { "box": "9", "label": "Nondividend distributions", "type": "currency" }
+    },
+    "triggers": ["dividend_income", "investment_activity"],
+    "related_questions": ["foreign_tax_credit", "investment_expenses"]
+  },
+  "1099_b": {
+    "name": "1099-B Proceeds from Broker and Barter Exchange",
+    "fields": {
+      "payer_name": { "box": "payer", "label": "Payer Name", "required": true },
+      "proceeds": { "box": "1d", "label": "Proceeds", "type": "currency", "required": true },
+      "cost_basis": { "box": "1e", "label": "Cost or other basis", "type": "currency" },
+      "federal_tax": { "box": "4", "label": "Federal income tax withheld", "type": "currency" },
+      "description": { "box": "1a", "label": "Description of property", "required": true },
+      "date_acquired": { "box": "1b", "label": "Date acquired", "type": "date" },
+      "date_sold": { "box": "1c", "label": "Date sold", "type": "date", "required": true },
+      "wash_sale": { "box": "1g", "label": "Wash sale loss disallowed", "type": "currency" }
+    },
+    "triggers": ["investment_sales", "capital_gains"],
+    "related_questions": ["wash_sales", "cost_basis_adjustments"]
+  },
+  "1098": {
+    "name": "1098 Mortgage Interest Statement",
+    "fields": {
+      "payer_name": { "box": "payer", "label": "Payer/Lender Name", "required": true },
+      "recipient_tin": { "box": "recipient_tin", "label": "Borrower's TIN", "required": true },
+      "mortgage_interest": { "box": "1", "label": "Mortgage interest received", "type": "currency", "required": true },
+      "points": { "box": "2", "label": "Points paid on purchase", "type": "currency" },
+      "refund_overpaid": { "box": "3", "label": "Refund of overpaid interest", "type": "currency" },
+      "mortgage_insurance": { "box": "4", "label": "Mortgage insurance premiums", "type": "currency" },
+      "property_tax": { "box": "5", "label": "Property tax", "type": "currency" }
+    },
+    "triggers": ["mortgage_interest", "itemized_deductions"],
+    "related_questions": ["home_office", "rental_property"]
+  },
+  "1098_t": {
+    "name": "1098-T Tuition Statement",
+    "fields": {
+      "institution_name": { "box": "payer", "label": "Educational Institution", "required": true },
+      "student_tin": { "box": "recipient_tin", "label": "Student's TIN", "required": true },
+      "qualified_tuition": { "box": "1", "label": "Payments received for qualified tuition", "type": "currency" },
+      "tuition_required": { "box": "2", "label": "Amounts billed for qualified tuition", "type": "currency" },
+      "scholarships": { "box": "5", "label": "Scholarships or grants", "type": "currency" },
+      "half_time_student": { "box": "7", "label": "Check if at least half-time student", "type": "boolean" },
+      "graduate_student": { "box": "8", "label": "Check if graduate student", "type": "boolean" },
+      "academic_period": { "box": "9", "label": "Academic period", "required": true }
+    },
+    "triggers": ["education_expenses", "education_credits"],
+    "related_questions": ["student_loan_interest", "education_credits"]
+  },
+  "1099_r": {
+    "name": "1099-R Distributions from Pensions, Annuities, Retirement",
+    "fields": {
+      "payer_name": { "box": "payer", "label": "Payer Name", "required": true },
+      "gross_distribution": { "box": "1", "label": "Gross distribution", "type": "currency", "required": true },
+      "taxable_amount": { "box": "2a", "label": "Taxable amount", "type": "currency" },
+      "federal_tax": { "box": "4", "label": "Federal income tax withheld", "type": "currency" },
+      "distribution_code": { "box": "7", "label": "Distribution code", "required": true },
+      "ira_sep_simple": { "box": "7", "label": "IRA/SEP/SIMPLE checkbox", "type": "boolean" }
+    },
+    "triggers": ["retirement_distributions", "early_withdrawal_penalty"],
+    "related_questions": ["rollover", "roth_conversion"]
+  },
+  "1099_g": {
+    "name": "1099-G Certain Government Payments",
+    "fields": {
+      "payer_name": { "box": "payer", "label": "Payer Name", "required": true },
+      "unemployment": { "box": "1", "label": "Unemployment compensation", "type": "currency" },
+      "state_tax_refund": { "box": "2", "label": "State or local income tax refunds", "type": "currency" },
+      "federal_tax": { "box": "4", "label": "Federal income tax withheld", "type": "currency" },
+      "rtc_credit": { "box": "6", "label": "Taxable grants", "type": "currency" }
+    },
+    "triggers": ["unemployment_income", "state_tax_refund"],
+    "related_questions": ["tax_refund_prior_deduction"]
+  },
+  "1099_nec": {
+    "name": "1099-NEC Nonemployee Compensation",
+    "fields": {
+      "payer_name": { "box": "payer", "label": "Payer Name", "required": true },
+      "payer_tin": { "box": "payer_tin", "label": "Payer's Federal ID", "required": true },
+      "recipient_tin": { "box": "recipient_tin", "label": "Recipient's TIN", "required": true },
+      "nonemployee_compensation": { "box": "1", "label": "Nonemployee compensation", "type": "currency", "required": true },
+      "federal_tax": { "box": "4", "label": "Federal income tax withheld", "type": "currency" }
+    },
+    "triggers": ["self_employment_income", "schedule_c"],
+    "related_questions": ["business_expenses", "estimated_taxes"]
+  }
+}

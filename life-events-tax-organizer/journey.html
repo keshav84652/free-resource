@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your Tax Journey - Life Events Tax Organizer</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/life-events.css">
+    <style>
+        /* Journey-specific styles */
+        .journey-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #e9ecef;
+            z-index: 1000;
+        }
+
+        .journey-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+            width: 0%;
+        }
+
+        .journey-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 0;
+            margin-bottom: 30px;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .journey-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .journey-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .journey-progress-text {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .event-journey-section {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .event-step {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e9ecef;
+        }
+
+        .event-step.completed {
+            background: #f8f9fa;
+            border-color: #28a745;
+        }
+
+        .event-step.current {
+            border-color: #667eea;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.2);
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .step-icon {
+            font-size: 2.5rem;
+            flex-shrink: 0;
+        }
+
+        .step-title {
+            flex: 1;
+        }
+
+        .step-title h3 {
+            margin: 0 0 5px 0;
+            color: #333;
+            font-size: 1.4rem;
+        }
+
+        .step-description {
+            color: #666;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .step-status {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .step-status.completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .step-status.current {
+            background: #e1e8ff;
+            color: #667eea;
+        }
+
+        .step-status.pending {
+            background: #f8f9fa;
+            color: #666;
+        }
+
+        .step-content {
+            display: none;
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        .questions-section {
+            margin-bottom: 25px;
+        }
+
+        .question-group {
+            margin-bottom: 20px;
+        }
+
+        .question-label {
+            display: block;
+            color: #333;
+            font-weight: 500;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }
+
+        .question-input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .question-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .question-input.error {
+            border-color: #dc3545;
+        }
+
+        .question-help {
+            color: #666;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .question-error {
+            color: #dc3545;
+            font-size: 0.85rem;
+            margin-top: 5px;
+        }
+
+        .documents-section {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .documents-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .documents-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #333;
+            margin: 0;
+        }
+
+        .document-upload-area {
+            border: 2px dashed #dee2e6;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .document-upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .document-upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .upload-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: #666;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .uploaded-documents {
+            margin-top: 15px;
+        }
+
+        .uploaded-document {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            margin-bottom: 8px;
+        }
+
+        .document-info {
+            flex: 1;
+        }
+
+        .document-name {
+            font-weight: 500;
+            color: #333;
+            font-size: 0.9rem;
+        }
+
+        .document-size {
+            color: #666;
+            font-size: 0.8rem;
+        }
+
+        .document-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .step-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 25px;
+            padding-top: 20px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .step-navigation {
+            display: flex;
+            gap: 15px;
+        }
+
+        .step-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .completion-summary {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            text-align: center;
+            padding: 40px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+        }
+
+        .completion-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+
+        .completion-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .completion-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin-bottom: 20px;
+        }
+
+        .completion-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 20px;
+        }
+
+        .completion-stat {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .floating-help {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: #667eea;
+            color: white;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+            z-index: 1000;
+            transition: all 0.3s ease;
+        }
+
+        .floating-help:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media (max-width: 768px) {
+            .journey-nav {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .event-step {
+                padding: 20px;
+            }
+
+            .step-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 10px;
+            }
+
+            .step-actions {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .step-navigation {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .completion-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .floating-help {
+                bottom: 20px;
+                right: 20px;
+                width: 50px;
+                height: 50px;
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Journey Progress Bar -->
+    <div class="journey-progress">
+        <div class="journey-progress-bar" id="journeyProgressBar"></div>
+    </div>
+
+    <!-- Journey Header -->
+    <header class="journey-header">
+        <nav class="journey-nav">
+            <div>
+                <h1 class="journey-title">Your Tax Journey</h1>
+                <div class="journey-progress-text" id="journeyProgressText">
+                    Starting your personalized tax organization...
+                </div>
+            </div>
+            <div class="step-info">
+                <span id="currentStepInfo">Step 1 of 3</span>
+                <button class="btn-small-secondary" onclick="pauseJourney()">
+                    ⏸️ Pause & Save
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Journey Steps Container -->
+        <div class="event-journey-section" id="journeySteps">
+            <!-- Steps will be populated here -->
+        </div>
+
+        <!-- Completion Summary (hidden initially) -->
+        <div class="completion-summary" id="completionSummary" style="display: none;">
+            <div class="completion-icon">🎉</div>
+            <h2 class="completion-title">Journey Complete!</h2>
+            <p class="completion-subtitle">Your tax information has been organized and is ready for professional preparation</p>
+            <div class="completion-stats" id="completionStats">
+                <!-- Stats will be populated here -->
+            </div>
+            <div style="margin-top: 30px;">
+                <button class="btn-primary" onclick="goToSummary()">
+                    View Complete Summary
+                </button>
+                <button class="btn-secondary" onclick="exportJourney()">
+                    Export Journey Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Help Button -->
+    <button class="floating-help" onclick="showHelp()" title="Get help with current step">
+        ❓
+    </button>
+
+    <script src="js/storage.js"></script>
+    <script src="js/life-events-data.js"></script>
+    <script src="js/life-events-manager.js"></script>
+    <script>
+        // Journey Controller
+        let journeyManager;
+        let currentStepIndex = 0;
+        let selectedEvents = [];
+        let totalSteps = 0;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeJourney();
+        });
+
+        function initializeJourney() {
+            // Initialize managers
+            journeyManager = new LifeEventsManager();
+            
+            // Load selected events
+            selectedEvents = journeyManager.getSelectedEvents();
+            
+            if (selectedEvents.length === 0) {
+                // No events selected, redirect back
+                window.location.href = 'index.html';
+                return;
+            }
+            
+            totalSteps = selectedEvents.length;
+            
+            // Create journey steps
+            createJourneySteps();
+            
+            // Start the journey
+            startJourney();
+        }
+
+        function createJourneySteps() {
+            const container = document.getElementById('journeySteps');
+            container.innerHTML = '';
+            
+            selectedEvents.forEach((event, index) => {
+                const stepElement = createStepElement(event, index);
+                container.appendChild(stepElement);
+            });
+        }
+
+        function createStepElement(event, index) {
+            const stepDiv = document.createElement('div');
+            stepDiv.className = 'event-step';
+            stepDiv.id = `step-${index}`;
+            stepDiv.setAttribute('data-event-id', event.id);
+            
+            const progress = journeyManager.getEventProgress(event.id);
+            const isCompleted = progress.completionPercentage >= 100;
+            const isCurrent = index === currentStepIndex;
+            
+            if (isCompleted) stepDiv.classList.add('completed');
+            if (isCurrent) stepDiv.classList.add('current');
+            
+            stepDiv.innerHTML = `
+                <div class="step-header">
+                    <div class="step-icon">${event.icon}</div>
+                    <div class="step-title">
+                        <h3>${event.title}</h3>
+                        <p class="step-description">${event.description}</p>
+                    </div>
+                    <div class="step-status ${isCompleted ? 'completed' : isCurrent ? 'current' : 'pending'}">
+                        ${isCompleted ? 'Completed' : isCurrent ? 'Current' : 'Pending'}
+                    </div>
+                </div>
+                
+                <div class="step-content ${isCurrent ? 'active' : ''}">
+                    <div class="questions-section">
+                        <h4>Let's gather some information about ${event.title.toLowerCase()}:</h4>
+                        <div class="questions-container" id="questions-${index}">
+                            ${createQuestionsHTML(event, index)}
+                        </div>
+                    </div>
+                    
+                    <div class="documents-section">
+                        <div class="documents-header">
+                            <h4 class="documents-title">📄 Upload Related Documents</h4>
+                            <span class="documents-count">${journeyManager.getDocumentsForEvent(event.id).length} uploaded</span>
+                        </div>
+                        <div class="document-upload-area" onclick="triggerFileUpload('${event.id}')">
+                            <div class="upload-icon">📤</div>
+                            <div class="upload-text">
+                                Drop files here or click to browse<br>
+                                <small>Expected: ${event.expectedDocuments.slice(0, 2).join(', ')}</small>
+                            </div>
+                            <input type="file" id="fileInput-${event.id}" multiple accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" style="display: none;" onchange="handleFileUpload('${event.id}', this.files)">
+                        </div>
+                        <div class="uploaded-documents" id="uploadedDocs-${event.id}">
+                            ${createUploadedDocumentsHTML(event.id)}
+                        </div>
+                    </div>
+                    
+                    <div class="step-actions">
+                        <div class="step-info">
+                            <span>Progress: ${Math.round(progress.completionPercentage)}%</span>
+                            <span>•</span>
+                            <span>Questions: ${progress.questionsAnswered || 0}/${event.questions?.length || 0}</span>
+                        </div>
+                        <div class="step-navigation">
+                            ${index > 0 ? '<button class="btn-secondary" onclick="previousStep()">← Previous</button>' : ''}
+                            <button class="btn-primary" onclick="nextStep()" id="nextBtn-${index}">
+                                ${index === totalSteps - 1 ? 'Complete Journey' : 'Next →'}
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            return stepDiv;
+        }
+
+        function createQuestionsHTML(event, stepIndex) {
+            if (!event.questions || event.questions.length === 0) {
+                return '<p class="no-questions">No additional questions needed for this event.</p>';
+            }
+            
+            return event.questions.map((question, qIndex) => {
+                const questionId = `${event.id}_${question.id}`;
+                const savedResponse = journeyManager.getQuestionResponse(event.id, question.id);
+                const value = savedResponse ? savedResponse.answer : '';
+                
+                return `
+                    <div class="question-group">
+                        <label class="question-label" for="${questionId}">
+                            ${question.text}
+                            ${question.required ? '<span style="color: #dc3545;">*</span>' : ''}
+                        </label>
+                        ${createQuestionInput(question, questionId, value, event.id)}
+                        ${question.help ? `<div class="question-help">${question.help}</div>` : ''}
+                        <div class="question-error" id="error-${questionId}"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function createQuestionInput(question, questionId, value, eventId) {
+            const baseClass = 'question-input';
+            const onchange = `saveQuestionResponse('${eventId}', '${question.id}', this.value, '${question.type}')`;
+            
+            switch (question.type) {
+                case 'text':
+                    return `<input type="text" id="${questionId}" class="${baseClass}" value="${value}" onchange="${onchange}" ${question.required ? 'required' : ''}>`;
+                
+                case 'currency':
+                    return `<input type="number" id="${questionId}" class="${baseClass}" value="${value}" step="0.01" min="0" placeholder="0.00" onchange="${onchange}" ${question.required ? 'required' : ''}>`;
+                
+                case 'number':
+                    return `<input type="number" id="${questionId}" class="${baseClass}" value="${value}" onchange="${onchange}" ${question.required ? 'required' : ''}>`;
+                
+                case 'date':
+                    return `<input type="date" id="${questionId}" class="${baseClass}" value="${value}" onchange="${onchange}" ${question.required ? 'required' : ''}>`;
+                
+                case 'boolean':
+                    return `
+                        <select id="${questionId}" class="${baseClass}" onchange="${onchange}" ${question.required ? 'required' : ''}>
+                            <option value="">Select an option</option>
+                            <option value="true" ${value === 'true' ? 'selected' : ''}>Yes</option>
+                            <option value="false" ${value === 'false' ? 'selected' : ''}>No</option>
+                        </select>
+                    `;
+                
+                case 'select':
+                    const options = question.options || [];
+                    return `
+                        <select id="${questionId}" class="${baseClass}" onchange="${onchange}" ${question.required ? 'required' : ''}>
+                            <option value="">Select an option</option>
+                            ${options.map(option => `<option value="${option}" ${value === option ? 'selected' : ''}>${option}</option>`).join('')}
+                        </select>
+                    `;
+                
+                default:
+                    return `<input type="text" id="${questionId}" class="${baseClass}" value="${value}" onchange="${onchange}" ${question.required ? 'required' : ''}>`;
+            }
+        }
+
+        function createUploadedDocumentsHTML(eventId) {
+            const documents = journeyManager.getDocumentsForEvent(eventId);
+            
+            if (documents.length === 0) {
+                return '<p class="no-documents">No documents uploaded yet.</p>';
+            }
+            
+            return documents.map(doc => `
+                <div class="uploaded-document">
+                    <div class="document-info">
+                        <div class="document-name">📄 ${doc.fileName}</div>
+                        <div class="document-size">${formatFileSize(doc.fileSize)}</div>
+                    </div>
+                    <div class="document-actions">
+                        <button class="btn-small-secondary" onclick="viewDocument('${doc.fileName}')">View</button>
+                        <button class="btn-small-secondary" onclick="removeDocument('${eventId}', '${doc.fileName}')">Remove</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function saveQuestionResponse(eventId, questionId, value, type) {
+            // Validate and format the value
+            let formattedValue = value;
+            
+            if (type === 'currency' && value) {
+                formattedValue = parseFloat(value).toFixed(2);
+            } else if (type === 'number' && value) {
+                formattedValue = parseInt(value);
+            } else if (type === 'boolean') {
+                formattedValue = value === 'true';
+            }
+            
+            // Save the response
+            journeyManager.saveQuestionResponse(eventId, questionId, formattedValue);
+            
+            // Update progress
+            updateStepProgress(eventId);
+            updateOverallProgress();
+            
+            // Clear any error messages
+            const errorElement = document.getElementById(`error-${eventId}_${questionId}`);
+            if (errorElement) {
+                errorElement.textContent = '';
+            }
+        }
+
+        function triggerFileUpload(eventId) {
+            document.getElementById(`fileInput-${eventId}`).click();
+        }
+
+        function handleFileUpload(eventId, files) {
+            Array.from(files).forEach(file => {
+                // Validate file
+                if (file.size > 10 * 1024 * 1024) { // 10MB limit
+                    alert('File too large. Maximum size is 10MB.');
+                    return;
+                }
+                
+                // Upload document
+                journeyManager.uploadDocument(eventId, file);
+            });
+            
+            // Update UI
+            updateUploadedDocuments(eventId);
+            updateStepProgress(eventId);
+            updateOverallProgress();
+        }
+
+        function updateUploadedDocuments(eventId) {
+            const container = document.getElementById(`uploadedDocs-${eventId}`);
+            if (container) {
+                container.innerHTML = createUploadedDocumentsHTML(eventId);
+            }
+            
+            // Update document count
+            const countElement = document.querySelector(`#step-${currentStepIndex} .documents-count`);
+            if (countElement) {
+                const count = journeyManager.getDocumentsForEvent(eventId).length;
+                countElement.textContent = `${count} uploaded`;
+            }
+        }
+
+        function updateStepProgress(eventId) {
+            const stepIndex = selectedEvents.findIndex(e => e.id === eventId);
+            const progress = journeyManager.getEventProgress(eventId);
+            
+            // Update progress display
+            const stepElement = document.getElementById(`step-${stepIndex}`);
+            const progressText = stepElement.querySelector('.step-info');
+            if (progressText) {
+                const questionsCount = selectedEvents[stepIndex].questions?.length || 0;
+                const answeredCount = progress.questionsAnswered || 0;
+                progressText.innerHTML = `
+                    <span>Progress: ${Math.round(progress.completionPercentage)}%</span>
+                    <span>•</span>
+                    <span>Questions: ${answeredCount}/${questionsCount}</span>
+                `;
+            }
+            
+            // Update step status
+            if (progress.completionPercentage >= 100) {
+                stepElement.classList.add('completed');
+                const statusElement = stepElement.querySelector('.step-status');
+                statusElement.textContent = 'Completed';
+                statusElement.className = 'step-status completed';
+            }
+        }
+
+        function updateOverallProgress() {
+            const overallProgress = journeyManager.calculateOverallProgress();
+            const progressSummary = journeyManager.getProgressSummary();
+            
+            // Update progress bar
+            const progressBar = document.getElementById('journeyProgressBar');
+            progressBar.style.width = `${overallProgress}%`;
+            
+            // Update progress text
+            const progressText = document.getElementById('journeyProgressText');
+            progressText.textContent = `${overallProgress}% complete • ${progressSummary.answeredQuestions}/${progressSummary.totalQuestions} questions answered`;
+            
+            // Update step info
+            const stepInfo = document.getElementById('currentStepInfo');
+            stepInfo.textContent = `Step ${currentStepIndex + 1} of ${totalSteps}`;
+        }
+
+        function nextStep() {
+            if (currentStepIndex < totalSteps - 1) {
+                // Move to next step
+                moveToStep(currentStepIndex + 1);
+            } else {
+                // Complete journey
+                completeJourney();
+            }
+        }
+
+        function previousStep() {
+            if (currentStepIndex > 0) {
+                moveToStep(currentStepIndex - 1);
+            }
+        }
+
+        function moveToStep(stepIndex) {
+            // Hide current step
+            const currentStep = document.getElementById(`step-${currentStepIndex}`);
+            currentStep.classList.remove('current');
+            currentStep.querySelector('.step-content').classList.remove('active');
+            
+            // Show new step
+            currentStepIndex = stepIndex;
+            const newStep = document.getElementById(`step-${currentStepIndex}`);
+            newStep.classList.add('current');
+            newStep.querySelector('.step-content').classList.add('active');
+            
+            // Update progress
+            updateOverallProgress();
+            
+            // Scroll to step
+            newStep.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function completeJourney() {
+            // Calculate final statistics
+            const progressSummary = journeyManager.getProgressSummary();
+            const analytics = journeyManager.getAnalytics();
+            
+            // Show completion summary
+            const completionSummary = document.getElementById('completionSummary');
+            const completionStats = document.getElementById('completionStats');
+            
+            completionStats.innerHTML = `
+                <div class="completion-stat">
+                    <div class="stat-value">${progressSummary.eventsSelected}</div>
+                    <div class="stat-label">Life Events</div>
+                </div>
+                <div class="completion-stat">
+                    <div class="stat-value">${progressSummary.answeredQuestions}</div>
+                    <div class="stat-label">Questions Answered</div>
+                </div>
+                <div class="completion-stat">
+                    <div class="stat-value">${progressSummary.uploadedDocuments}</div>
+                    <div class="stat-label">Documents Uploaded</div>
+                </div>
+                <div class="completion-stat">
+                    <div class="stat-value">${Math.round(analytics.sessionDuration / 60000)}min</div>
+                    <div class="stat-label">Time Spent</div>
+                </div>
+            `;
+            
+            // Hide journey steps and show completion
+            document.getElementById('journeySteps').style.display = 'none';
+            completionSummary.style.display = 'block';
+            
+            // Update progress bar to 100%
+            document.getElementById('journeyProgressBar').style.width = '100%';
+            document.getElementById('journeyProgressText').textContent = 'Journey Complete!';
+            
+            // Save completion state
+            journeyManager.saveProgress();
+            storage.saveData('journeyCompleted', true);
+            storage.saveData('journeyCompletedAt', Date.now());
+        }
+
+        function startJourney() {
+            // Initialize first step
+            moveToStep(0);
+            updateOverallProgress();
+            
+            // Load any existing progress
+            const savedProgress = storage.getData('sessionProgress');
+            if (savedProgress && savedProgress.selectedEvents) {
+                // Resume from saved progress
+                console.log('Resuming from saved progress');
+            }
+        }
+
+        function pauseJourney() {
+            journeyManager.saveProgress();
+            alert('Progress saved! You can return to continue your journey anytime.');
+        }
+
+        function goToSummary() {
+            window.location.href = 'summary.html';
+        }
+
+        function exportJourney() {
+            const journeyData = journeyManager.exportData();
+            const blob = new Blob([JSON.stringify(journeyData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `tax-journey-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function showHelp() {
+            const helpContent = `
+                <h3>Journey Help</h3>
+                <p>You're currently working through your selected life events. For each event:</p>
+                <ul>
+                    <li>Answer the questions to the best of your ability</li>
+                    <li>Upload related documents when available</li>
+                    <li>Use the Next/Previous buttons to navigate</li>
+                    <li>Your progress is automatically saved</li>
+                </ul>
+                <p>Need help with a specific question? Look for the help text below each question.</p>
+            `;
+            
+            alert(helpContent); // In a real app, this would be a nice modal
+        }
+
+        function removeDocument(eventId, fileName) {
+            if (confirm('Are you sure you want to remove this document?')) {
+                // Remove from manager (simplified - in real app would need proper implementation)
+                console.log(`Removing document ${fileName} from event ${eventId}`);
+                updateUploadedDocuments(eventId);
+            }
+        }
+
+        function viewDocument(fileName) {
+            alert(`Viewing document: ${fileName}\n\nIn a real application, this would open the document viewer.`);
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+        }
+
+        // Handle page unload
+        window.addEventListener('beforeunload', function() {
+            journeyManager.saveProgress();
+        });
+
+        // Handle browser navigation
+        window.addEventListener('popstate', function(e) {
+            if (e.state && e.state.stepIndex !== undefined) {
+                moveToStep(e.state.stepIndex);
+            }
+        });
+
+        // Save state on step changes
+        function saveNavigationState() {
+            history.pushState({ stepIndex: currentStepIndex }, '', `#step-${currentStepIndex}`);
+        }
+    </script>
+</body>
+</html>

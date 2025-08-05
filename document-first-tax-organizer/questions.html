@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gap Questions - Tax Organizer</title>
+    <link rel="stylesheet" href="css/main.css">
+    <link rel="stylesheet" href="css/forms.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Additional Information Needed</h1>
+            <p class="subtitle">Based on your documents, we need a few more details to complete your tax picture</p>
+        </header>
+
+        <main class="main-content">
+            <!-- Progress Section -->
+            <section class="progress-section">
+                <div class="progress-header">
+                    <h2>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">5</span></h2>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="questionProgress"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Question Form -->
+            <section class="question-section">
+                <div class="question-container" id="questionContainer">
+                    <!-- Questions will be dynamically loaded here -->
+                </div>
+
+                <!-- Navigation -->
+                <div class="question-navigation">
+                    <button class="btn-secondary" id="prevBtn" onclick="previousQuestion()" disabled>
+                        Previous
+                    </button>
+                    <button class="btn-primary" id="nextBtn" onclick="nextQuestion()">
+                        Next
+                    </button>
+                    <button class="btn-primary" id="completeBtn" onclick="completeQuestions()" style="display: none;">
+                        Complete Assessment
+                    </button>
+                </div>
+            </section>
+
+            <!-- Gap Summary -->
+            <section class="gap-summary-section" id="gapSummary" style="display: none;">
+                <h2>Information Gaps Identified</h2>
+                <div class="gap-categories" id="gapCategories">
+                    <!-- Gap summary will be populated here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Question Templates -->
+    <template id="booleanQuestionTemplate">
+        <div class="question-form boolean-question">
+            <div class="question-header">
+                <h3 class="question-title"></h3>
+                <p class="question-help"></p>
+            </div>
+            <div class="question-content">
+                <div class="boolean-options">
+                    <label class="boolean-option">
+                        <input type="radio" name="answer" value="yes">
+                        <span class="option-text">Yes</span>
+                    </label>
+                    <label class="boolean-option">
+                        <input type="radio" name="answer" value="no">
+                        <span class="option-text">No</span>
+                    </label>
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="currencyQuestionTemplate">
+        <div class="question-form currency-question">
+            <div class="question-header">
+                <h3 class="question-title"></h3>
+                <p class="question-help"></p>
+            </div>
+            <div class="question-content">
+                <div class="currency-input">
+                    <span class="currency-symbol">$</span>
+                    <input type="number" name="answer" step="0.01" min="0" placeholder="0.00">
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="textQuestionTemplate">
+        <div class="question-form text-question">
+            <div class="question-header">
+                <h3 class="question-title"></h3>
+                <p class="question-help"></p>
+            </div>
+            <div class="question-content">
+                <input type="text" name="answer" placeholder="Enter your answer">
+            </div>
+        </div>
+    </template>
+
+    <template id="selectQuestionTemplate">
+        <div class="question-form select-question">
+            <div class="question-header">
+                <h3 class="question-title"></h3>
+                <p class="question-help"></p>
+            </div>
+            <div class="question-content">
+                <select name="answer">
+                    <option value="">Select an option...</option>
+                </select>
+            </div>
+        </div>
+    </template>
+
+    <template id="multiSelectQuestionTemplate">
+        <div class="question-form multi-select-question">
+            <div class="question-header">
+                <h3 class="question-title"></h3>
+                <p class="question-help"></p>
+            </div>
+            <div class="question-content">
+                <div class="multi-select-options">
+                    <!-- Options will be populated dynamically -->
+                </div>
+            </div>
+        </div>
+    </template>
+
+    <template id="fileUploadQuestionTemplate">
+        <div class="question-form file-upload-question">
+            <div class="question-header">
+                <h3 class="question-title"></h3>
+                <p class="question-help"></p>
+            </div>
+            <div class="question-content">
+                <div class="upload-area" onclick="triggerFileUpload(this)">
+                    <div class="upload-icon">📎</div>
+                    <p>Click to upload missing document</p>
+                    <input type="file" name="answer" accept=".pdf,.jpg,.jpeg,.png" style="display: none;">
+                </div>
+                <div class="file-list"></div>
+            </div>
+        </div>
+    </template>
+
+    <script src="js/storage.js"></script>
+    <script src="js/gap-detector.js"></script>
+    <script src="js/question-engine.js"></script>
+    <script>
+        // Initialize questions when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeQuestions();
+        });
+
+        async function initializeQuestions() {
+            try {
+                // Get analysis results from storage
+                const analysisResults = storage.getAnalysisResults();
+                const priorYearData = storage.getTaxData() || {};
+                
+                if (!analysisResults || Object.keys(analysisResults).length === 0) {
+                    // No analysis results found, redirect to upload
+                    window.location.href = 'index.html';
+                    return;
+                }
+                
+                // Initialize gap detector
+                const gapDetector = new GapDetector();
+                const gaps = gapDetector.analyzeGaps(analysisResults, priorYearData);
+                
+                // Initialize question engine
+                const questionEngine = new QuestionEngine();
+                const questions = questionEngine.generateQuestions(gaps);
+                
+                // Display gap summary
+                displayGapSummary(gapDetector.getGapSummary());
+                
+                // Start question flow
+                startQuestionFlow(questions);
+                
+            } catch (error) {
+                console.error('Error initializing questions:', error);
+                showErrorMessage('Failed to load questions. Please try again.');
+            }
+        }
+
+        function displayGapSummary(summary) {
+            const gapSummary = document.getElementById('gapSummary');
+            const gapCategories = document.getElementById('gapCategories');
+            
+            if (summary.totalGaps > 0) {
+                gapSummary.style.display = 'block';
+                
+                gapCategories.innerHTML = `
+                    <div class="gap-stat">
+                        <span class="gap-number">${summary.totalGaps}</span>
+                        <span class="gap-label">Total gaps found</span>
+                    </div>
+                    <div class="gap-stat priority">
+                        <span class="gap-number">${summary.highPriorityGaps}</span>
+                        <span class="gap-label">High priority</span>
+                    </div>
+                    <div class="gap-breakdown">
+                        <div class="gap-category">
+                            <span class="category-name">Missing Forms:</span>
+                            <span class="category-count">${summary.categories.missingForms}</span>
+                        </div>
+                        <div class="gap-category">
+                            <span class="category-name">Incomplete Data:</span>
+                            <span class="category-count">${summary.categories.incompleteData}</span>
+                        </div>
+                        <div class="gap-category">
+                            <span class="category-name">Prior Year Changes:</span>
+                            <span class="category-count">${summary.categories.priorYearDiscrepancies}</span>
+                        </div>
+                        <div class="gap-category">
+                            <span class="category-name">Potential Items:</span>
+                            <span class="category-count">${summary.categories.potentialMissedItems}</span>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function startQuestionFlow(questions) {
+            if (questions.length === 0) {
+                // No questions needed, proceed to summary
+                window.location.href = 'summary.html';
+                return;
+            }
+            
+            // Initialize question flow
+            window.questionFlow = {
+                questions: questions,
+                currentIndex: 0,
+                answers: {},
+                startTime: Date.now()
+            };
+            
+            updateQuestionProgress();
+            displayCurrentQuestion();
+        }
+
+        function updateQuestionProgress() {
+            const currentQuestion = document.getElementById('currentQuestion');
+            const totalQuestions = document.getElementById('totalQuestions');
+            const progressFill = document.getElementById('questionProgress');
+            
+            const current = window.questionFlow.currentIndex + 1;
+            const total = window.questionFlow.questions.length;
+            
+            currentQuestion.textContent = current;
+            totalQuestions.textContent = total;
+            progressFill.style.width = (current / total * 100) + '%';
+        }
+
+        function displayCurrentQuestion() {
+            const question = window.questionFlow.questions[window.questionFlow.currentIndex];
+            const container = document.getElementById('questionContainer');
+            
+            // Clear previous question
+            container.innerHTML = '';
+            
+            // Create question element
+            const questionElement = createQuestionElement(question);
+            container.appendChild(questionElement);
+            
+            // Update navigation
+            updateNavigation();
+        }
+
+        function createQuestionElement(question) {
+            const templateId = question.type + 'QuestionTemplate';
+            const template = document.getElementById(templateId);
+            
+            if (!template) {
+                console.error('Template not found for question type:', question.type);
+                return document.createElement('div');
+            }
+            
+            const element = template.content.cloneNode(true);
+            
+            // Populate question content
+            element.querySelector('.question-title').textContent = question.title;
+            element.querySelector('.question-help').textContent = question.help || '';
+            
+            // Handle different question types
+            switch (question.type) {
+                case 'select':
+                    populateSelectOptions(element, question.options);
+                    break;
+                case 'multiSelect':
+                    populateMultiSelectOptions(element, question.options);
+                    break;
+            }
+            
+            // Restore previous answer if exists
+            const previousAnswer = window.questionFlow.answers[question.id];
+            if (previousAnswer !== undefined) {
+                restoreAnswer(element, question.type, previousAnswer);
+            }
+            
+            return element;
+        }
+
+        function populateSelectOptions(element, options) {
+            const select = element.querySelector('select');
+            options.forEach(option => {
+                const optionElement = document.createElement('option');
+                optionElement.value = option.value;
+                optionElement.textContent = option.label;
+                select.appendChild(optionElement);
+            });
+        }
+
+        function populateMultiSelectOptions(element, options) {
+            const container = element.querySelector('.multi-select-options');
+            options.forEach(option => {
+                const label = document.createElement('label');
+                label.className = 'multi-select-option';
+                label.innerHTML = `
+                    <input type="checkbox" name="answer" value="${option.value}">
+                    <span class="option-text">${option.label}</span>
+                `;
+                container.appendChild(label);
+            });
+        }
+
+        function restoreAnswer(element, questionType, answer) {
+            switch (questionType) {
+                case 'boolean':
+                    const radioBtn = element.querySelector(`input[value="${answer}"]`);
+                    if (radioBtn) radioBtn.checked = true;
+                    break;
+                case 'currency':
+                case 'text':
+                    const input = element.querySelector('input[name="answer"]');
+                    if (input) input.value = answer;
+                    break;
+                case 'select':
+                    const select = element.querySelector('select');
+                    if (select) select.value = answer;
+                    break;
+                case 'multiSelect':
+                    if (Array.isArray(answer)) {
+                        answer.forEach(value => {
+                            const checkbox = element.querySelector(`input[value="${value}"]`);
+                            if (checkbox) checkbox.checked = true;
+                        });
+                    }
+                    break;
+            }
+        }
+
+        function updateNavigation() {
+            const prevBtn = document.getElementById('prevBtn');
+            const nextBtn = document.getElementById('nextBtn');
+            const completeBtn = document.getElementById('completeBtn');
+            
+            prevBtn.disabled = window.questionFlow.currentIndex === 0;
+            
+            const isLastQuestion = window.questionFlow.currentIndex === window.questionFlow.questions.length - 1;
+            
+            if (isLastQuestion) {
+                nextBtn.style.display = 'none';
+                completeBtn.style.display = 'block';
+            } else {
+                nextBtn.style.display = 'block';
+                completeBtn.style.display = 'none';
+            }
+        }
+
+        function getCurrentAnswer() {
+            const question = window.questionFlow.questions[window.questionFlow.currentIndex];
+            const container = document.getElementById('questionContainer');
+            
+            switch (question.type) {
+                case 'boolean':
+                    const checkedRadio = container.querySelector('input[name="answer"]:checked');
+                    return checkedRadio ? checkedRadio.value : null;
+                    
+                case 'currency':
+                case 'text':
+                    const input = container.querySelector('input[name="answer"]');
+                    return input ? input.value : null;
+                    
+                case 'select':
+                    const select = container.querySelector('select');
+                    return select ? select.value : null;
+                    
+                case 'multiSelect':
+                    const checkboxes = container.querySelectorAll('input[name="answer"]:checked');
+                    return Array.from(checkboxes).map(cb => cb.value);
+                    
+                default:
+                    return null;
+            }
+        }
+
+        function nextQuestion() {
+            // Save current answer
+            const answer = getCurrentAnswer();
+            const question = window.questionFlow.questions[window.questionFlow.currentIndex];
+            
+            if (answer !== null && answer !== '' && !(Array.isArray(answer) && answer.length === 0)) {
+                window.questionFlow.answers[question.id] = answer;
+                
+                // Save to storage
+                storage.saveUserResponses(window.questionFlow.answers);
+                
+                // Move to next question
+                window.questionFlow.currentIndex++;
+                updateQuestionProgress();
+                displayCurrentQuestion();
+            } else {
+                showError('Please provide an answer before continuing.');
+            }
+        }
+
+        function previousQuestion() {
+            if (window.questionFlow.currentIndex > 0) {
+                window.questionFlow.currentIndex--;
+                updateQuestionProgress();
+                displayCurrentQuestion();
+            }
+        }
+
+        function completeQuestions() {
+            // Save final answer
+            const answer = getCurrentAnswer();
+            const question = window.questionFlow.questions[window.questionFlow.currentIndex];
+            
+            if (answer !== null && answer !== '' && !(Array.isArray(answer) && answer.length === 0)) {
+                window.questionFlow.answers[question.id] = answer;
+                storage.saveUserResponses(window.questionFlow.answers);
+            }
+            
+            // Mark questions as complete
+            storage.saveProgress('questions_complete', 100);
+            
+            // Proceed to summary
+            window.location.href = 'summary.html';
+        }
+
+        function showError(message) {
+            // Simple error display
+            const container = document.getElementById('questionContainer');
+            const existingError = container.querySelector('.error-message');
+            
+            if (existingError) {
+                existingError.remove();
+            }
+            
+            const errorDiv = document.createElement('div');
+            errorDiv.className = 'error-message';
+            errorDiv.textContent = message;
+            errorDiv.style.cssText = `
+                color: #dc3545;
+                background: #f8d7da;
+                padding: 10px;
+                border-radius: 4px;
+                margin-top: 15px;
+                border: 1px solid #f5c6cb;
+            `;
+            
+            container.appendChild(errorDiv);
+            
+            setTimeout(() => errorDiv.remove(), 3000);
+        }
+
+        function showErrorMessage(message) {
+            const container = document.querySelector('.main-content');
+            container.innerHTML = `
+                <div class="error-message">
+                    <h2>Error Loading Questions</h2>
+                    <p>${message}</p>
+                    <button class="btn-primary" onclick="window.location.href='analysis.html'">
+                        Return to Analysis
+                    </button>
+                </div>
+            `;
+        }
+
+        // File upload handler
+        function triggerFileUpload(uploadArea) {
+            const fileInput = uploadArea.querySelector('input[type="file"]');
+            fileInput.click();
+        }
+    </script>
+</body>
+</html>
